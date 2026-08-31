@@ -1,0 +1,1471 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6b4b83">
+<title>Palmora AI — Palmistry × Lo Shu</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:#29212f;
+ background:linear-gradient(135deg,#fbf8fd,#f6f0fa 55%,#fffaf2);
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{width:min(1080px,94%);margin:auto;padding-bottom:70px}
+.hero{text-align:center;padding:38px 10px 24px}
+.badge{
+ display:inline-flex;padding:8px 15px;border-radius:50px;
+ background:#eee4f4;color:#65427d;font-weight:800;font-size:13px
+}
+.hero h1{
+ margin:18px 0 10px;
+ font-size:clamp(34px,6vw,58px);
+ line-height:1;letter-spacing:-2px
+}
+.hero p{max-width:700px;margin:auto;color:#776d7d;line-height:1.7}
+.lang{
+ display:flex;gap:4px;width:max-content;margin:18px auto 0;
+ background:#ece5f0;padding:4px;border-radius:50px
+}
+.lang button{
+ border:0;background:transparent;border-radius:50px;
+ padding:9px 17px;color:#64576b;font-weight:800
+}
+.lang button.active{
+ background:white;color:#65427d;box-shadow:0 2px 8px #0001
+}
+.card{
+ background:#fff;border:1px solid #e9e0ed;border-radius:23px;
+ padding:25px;margin:18px 0;
+ box-shadow:0 12px 35px #39204c0b
+}
+.card h2{margin:0 0 9px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+label{display:block;font-size:14px;font-weight:800;margin:13px 0 8px}
+input[type=text],input[type=date]{
+ width:100%;padding:14px;border-radius:13px;
+ border:1px solid #ddd2e4;outline:0
+}
+input:focus{border-color:#805a9b;box-shadow:0 0 0 3px #805a9b18}
+.upload{
+ display:block;text-align:center;padding:30px 15px;
+ border:2px dashed #c7afd4;border-radius:18px;
+ background:#fcf9fe;transition:.2s
+}
+.upload:hover{background:#f7effb}
+.upload input{display:none}
+.upload-icon{font-size:38px}
+.upload strong{display:block;margin:8px}
+.upload small{color:#766c7b}
+.preview-wrap{text-align:center;margin-top:17px;display:none}
+.preview{max-width:100%;max-height:420px;border-radius:18px}
+.primary{
+ width:100%;border:0;border-radius:14px;padding:16px;
+ margin-top:18px;color:white;font-weight:900;
+ background:linear-gradient(135deg,#65427d,#9471ad)
+}
+.primary:disabled{opacity:.55}
+.status{display:none;text-align:center}
+.spinner{
+ width:32px;height:32px;border-radius:50%;
+ border:3px solid #e8ddec;border-top-color:#68457f;
+ animation:spin .8s linear infinite;margin:3px auto 12px
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result{display:none}
+.summary{
+ padding:22px;border-radius:19px;
+ background:linear-gradient(135deg,#f4ebfa,#fff8ed);
+ border:1px solid #eee0f2
+}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:16px}
+.metric{
+ padding:16px;border-radius:15px;background:#fff;border:1px solid #eadfea
+}
+.metric small{display:block;color:#776d7e;margin-bottom:5px}
+.metric strong{font-size:27px}
+.loshu{
+ width:min(410px,100%);margin:20px auto;
+ display:grid;grid-template-columns:repeat(3,1fr);gap:8px
+}
+.cell{
+ min-height:105px;border-radius:15px;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;
+ background:#f7f0fa;border:1px solid #e7daec
+}
+.cell.missing{background:#fff7e7;border-color:#eedab2}
+.cell .num{font-size:30px;font-weight:950}
+.cell .count{font-size:12px;color:#766b7b;margin-top:5px}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{
+ padding:8px 12px;border-radius:50px;
+ background:#eee5f4;color:#64417d;font-size:13px;font-weight:800
+}
+.pill.gold{background:#fff0d0;color:#765621}
+.item{
+ border:1px solid #e9e1ed;border-radius:17px;
+ padding:18px;margin:11px 0;background:#fdfbfd
+}
+.item h3{margin:0 0 8px}
+.item p{line-height:1.78;color:#554b5c;margin:8px 0}
+.item .label{
+ color:#6c547b;font-size:12px;font-weight:900;
+ text-transform:uppercase;letter-spacing:.4px
+}
+.line{
+ border-left:4px solid #8b63a5;
+ background:#fbf9fc;border-radius:0 15px 15px 0;
+ padding:17px;margin:11px 0
+}
+.notice{
+ padding:16px;border-radius:15px;
+ background:#fff7e9;border:1px solid #efdfc0;
+ line-height:1.75;color:#5e4b2c
+}
+.small{font-size:12px;color:#7b7180;line-height:1.7}
+.rtl{direction:rtl;text-align:right}
+.rtl .line{border-left:0;border-right:4px solid #8b63a5;border-radius:15px 0 0 15px}
+@media(max-width:720px){
+ .grid2,.metrics{grid-template-columns:1fr}
+ .card{padding:19px;border-radius:19px}
+ .cell{min-height:82px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="hero">
+ <span class="badge">✋ Palmora AI · 🔢 Lo Shu · Numerology</span>
+
+ <h1 id="title">Your Personal Reading</h1>
+
+ <p id="subtitle">
+ Traditional palmistry and Lo Shu numerology presented as a
+ personalized bilingual self-reflection report.
+ </p>
+
+ <div class="lang">
+  <button id="enBtn" class="active" onclick="setLang('en')">English</button>
+  <button id="urBtn" onclick="setLang('ur')">اردو</button>
+ </div>
+</header>
+
+
+<section class="card">
+
+<h2 id="createTitle">Create Your Reading</h2>
+
+<div class="grid2">
+
+<div>
+<label id="nameLabel">Your Name</label>
+<input id="name" type="text" placeholder="Enter your name">
+</div>
+
+<div>
+<label id="dobLabel">Date of Birth</label>
+<input id="dob" type="date">
+</div>
+
+</div>
+
+<label id="photoLabel">Palm Photograph</label>
+
+<label class="upload">
+ <div class="upload-icon">📸</div>
+ <strong id="uploadTitle">Upload a clear palm photograph</strong>
+ <small id="uploadHint">
+ Good lighting · Complete palm visible · Avoid blur
+ </small>
+ <input id="palmInput" type="file"
+        accept="image/jpeg,image/png,image/webp">
+</label>
+
+<div id="previewWrap" class="preview-wrap">
+ <img id="preview" class="preview">
+</div>
+
+<button id="analyzeBtn" class="primary" onclick="generateReading()">
+ 🔮 Generate Complete Reading
+</button>
+
+</section>
+
+
+<section id="status" class="card status">
+ <div class="spinner"></div>
+ <strong id="statusTitle">Preparing your reading...</strong>
+ <p id="statusText" class="small">
+ Calculating your Lo Shu profile and preparing palm analysis.
+ </p>
+</section>
+
+
+<main id="result" class="result">
+
+<section class="card">
+<div class="summary">
+
+<h2 id="welcome"></h2>
+<p id="summary" class="small"></p>
+
+<div class="metrics">
+
+<div class="metric">
+<small id="birthLabel">Birth / Driver Number</small>
+<strong id="birthNumber">—</strong>
+</div>
+
+<div class="metric">
+<small id="lifeLabel">Life Path / Conductor</small>
+<strong id="lifePath">—</strong>
+</div>
+
+<div class="metric">
+<small id="visionLabel">Palm Vision</small>
+<strong id="visionStatus">—</strong>
+</div>
+
+</div>
+</div>
+</section>
+
+
+<section class="card">
+
+<h2 id="gridTitle">Your Lo Shu Grid</h2>
+
+<p id="gridIntro" class="small">
+ Calculated directly from the date of birth.
+</p>
+
+<div id="loshuGrid" class="loshu"></div>
+
+<h3 id="missingTitle">Missing Numbers</h3>
+<div id="missing" class="pills"></div>
+
+<h3 id="repeatTitle">Repeated Numbers</h3>
+<div id="repeated" class="pills"></div>
+
+</section>
+
+
+<section class="card">
+
+<h2 id="numberTitle">Detailed Number Interpretation</h2>
+
+<p id="numberIntro" class="small">
+ Each number is interpreted according to its actual frequency in this grid.
+ </p>
+
+<div id="numberInterpretations"></div>
+
+</section>
+
+
+<section class="card">
+
+<h2 id="patternTitle">Lo Shu Patterns, Planes & Arrows</h2>
+
+<div id="patterns"></div>
+
+</section>
+
+
+<section class="card">
+
+<h2 id="missingDetailTitle">Missing Number Analysis & Development</h2>
+
+<div id="missingDetails"></div>
+
+</section>
+
+
+<section class="card">
+
+<h2 id="palmTitle">Palmistry — AI Vision Findings</h2>
+
+<div id="palmNotice" class="notice"></div>
+
+<div id="palmLines"></div>
+
+</section>
+
+
+<section class="card">
+
+<h2 id="combinedTitle">Personalized Combined Interpretation</h2>
+
+<div id="combined"></div>
+
+</section>
+
+
+<section class="card">
+
+<h2 id="loveTitle">Love & Relationships</h2>
+<div id="love"></div>
+
+<h2 id="careerTitle">Career</h2>
+<div id="career"></div>
+
+<h2 id="moneyTitle">Money & Achievement</h2>
+<div id="money"></div>
+
+<h2 id="personalTitle">Personal Development</h2>
+<div id="personal"></div>
+
+</section>
+
+
+<section class="card">
+
+<h2 id="watchTitle">Numerology-Inspired Watch</h2>
+
+<div id="watch" class="notice"></div>
+
+</section>
+
+
+<section class="card">
+
+<p class="small">
+<strong>Transparency:</strong>
+Palmistry and numerology are traditional/divination systems,
+not scientifically validated methods for predicting future events.
+The palm module reports visual observations and then presents
+traditional interpretations. It does not diagnose health conditions
+or guarantee future events.
+</p>
+
+</section>
+
+</main>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   CONNECT THIS AFTER VERCEL DEPLOYMENT
+========================================================= */
+
+const API_ENDPOINT =
+"YOUR_VERCEL_URL/api/palm-reading";
+
+
+/* =========================================================
+   LANGUAGE
+========================================================= */
+
+let LANG="en";
+let CURRENT=null;
+
+const TEXT={
+
+en:{
+ title:"Your Personal Reading",
+ subtitle:"Traditional palmistry and Lo Shu numerology presented as a personalized bilingual self-reflection report.",
+ create:"Create Your Reading",
+ name:"Your Name",
+ dob:"Date of Birth",
+ photo:"Palm Photograph",
+ upload:"Upload a clear palm photograph",
+ hint:"Good lighting · Complete palm visible · Avoid blur",
+ button:"🔮 Generate Complete Reading",
+ birth:"Birth / Driver Number",
+ life:"Life Path / Conductor",
+ vision:"Palm Vision",
+ grid:"Your Lo Shu Grid",
+ gridIntro:"Calculated directly from the date of birth.",
+ missing:"Missing Numbers",
+ repeat:"Repeated Numbers",
+ number:"Detailed Number Interpretation",
+ numberIntro:"Each number is interpreted according to its actual frequency in this grid.",
+ patterns:"Lo Shu Patterns, Planes & Arrows",
+ missingDetail:"Missing Number Analysis & Development",
+ palm:"Palmistry — AI Vision Findings",
+ combined:"Personalized Combined Interpretation",
+ love:"Love & Relationships",
+ career:"Career",
+ money:"Money & Achievement",
+ personal:"Personal Development",
+ watch:"Numerology-Inspired Watch"
+},
+
+ur:{
+ title:"آپ کی ذاتی ریڈنگ",
+ subtitle:"روایتی پامسٹری اور لوشو نیومرولوجی کو آپ کے ذاتی پروفائل کے مطابق پیش کیا گیا ہے۔",
+ create:"اپنی ریڈنگ بنائیں",
+ name:"آپ کا نام",
+ dob:"تاریخ پیدائش",
+ photo:"ہاتھ کی تصویر",
+ upload:"ہاتھ کی واضح تصویر اپ لوڈ کریں",
+ hint:"اچھی روشنی · مکمل ہاتھ نظر آئے · تصویر دھندلی نہ ہو",
+ button:"🔮 مکمل ریڈنگ تیار کریں",
+ birth:"برتھ / ڈرائیور نمبر",
+ life:"لائف پاتھ / کنڈکٹر",
+ vision:"پام ویژن",
+ grid:"آپ کا لوشو گرڈ",
+ gridIntro:"تاریخ پیدائش سے براہِ راست calculated ہے۔",
+ missing:"مسنگ نمبرز",
+ repeat:"ریپیٹڈ نمبرز",
+ number:"نمبروں کی تفصیلی تشریح",
+ numberIntro:"ہر نمبر کی interpretation اسی grid میں اس کی actual frequency کے مطابق کی گئی ہے۔",
+ patterns:"لوشو پیٹرنز، پلینز اور ایروز",
+ missingDetail:"مسنگ نمبرز کا تجزیہ اور development",
+ palm:"پامسٹری — AI Vision Findings",
+ combined:"آپ کی Personalized Combined Interpretation",
+ love:"محبت اور تعلقات",
+ career:"کیریئر",
+ money:"مالی معاملات اور کامیابی",
+ personal:"ذاتی ترقی",
+ watch:"نیومرولوجی سے متاثر واچ"
+}
+
+};
+
+
+function setLang(lang){
+
+ LANG=lang;
+
+ document.getElementById("enBtn").classList.toggle("active",lang==="en");
+ document.getElementById("urBtn").classList.toggle("active",lang==="ur");
+
+ const t=TEXT[lang];
+
+ document.getElementById("title").innerText=t.title;
+ document.getElementById("subtitle").innerText=t.subtitle;
+ document.getElementById("createTitle").innerText=t.create;
+ document.getElementById("nameLabel").innerText=t.name;
+ document.getElementById("dobLabel").innerText=t.dob;
+ document.getElementById("photoLabel").innerText=t.photo;
+ document.getElementById("uploadTitle").innerText=t.upload;
+ document.getElementById("uploadHint").innerText=t.hint;
+ document.getElementById("analyzeBtn").innerText=t.button;
+ document.getElementById("birthLabel").innerText=t.birth;
+ document.getElementById("lifeLabel").innerText=t.life;
+ document.getElementById("visionLabel").innerText=t.vision;
+ document.getElementById("gridTitle").innerText=t.grid;
+ document.getElementById("gridIntro").innerText=t.gridIntro;
+ document.getElementById("missingTitle").innerText=t.missing;
+ document.getElementById("repeatTitle").innerText=t.repeat;
+ document.getElementById("numberTitle").innerText=t.number;
+ document.getElementById("numberIntro").innerText=t.numberIntro;
+ document.getElementById("patternTitle").innerText=t.patterns;
+ document.getElementById("missingDetailTitle").innerText=t.missingDetail;
+ document.getElementById("palmTitle").innerText=t.palm;
+ document.getElementById("combinedTitle").innerText=t.combined;
+ document.getElementById("loveTitle").innerText=t.love;
+ document.getElementById("careerTitle").innerText=t.career;
+ document.getElementById("moneyTitle").innerText=t.money;
+ document.getElementById("personalTitle").innerText=t.personal;
+ document.getElementById("watchTitle").innerText=t.watch;
+
+ document.documentElement.lang=lang;
+
+ if(CURRENT) renderAll(CURRENT);
+}
+
+
+/* =========================================================
+   DETAILED LO SHU KNOWLEDGE BASE
+
+   These are traditional/symbolic interpretations.
+========================================================= */
+
+const N={
+
+1:{
+ en:{
+  name:"1 — Initiative, Independence & Leadership",
+  core:"Traditionally associated with initiative, individuality, self-direction, courage to begin and leadership.",
+  strength:"When balanced, this number is traditionally linked with taking initiative, making independent decisions, starting projects, setting personal goals and accepting responsibility for one's direction.",
+  challenge:"When over-emphasized, traditional interpretations may describe impatience, excessive self-reliance, stubbornness, difficulty accepting direction or a tendency to want control.",
+  develop:"Useful practical development includes clear goal-setting, taking ownership of tasks, learning to lead without dominating and deliberately listening to other viewpoints."
+ },
+ ur:{
+  name:"1 — ابتکار، خود انحصاری اور قیادت",
+  core:"روایتی طور پر 1 کو initiative، individuality، self-direction، ہمت سے آغاز کرنے اور leadership سے منسوب کیا جاتا ہے۔",
+  strength:"متوازن حالت میں اسے اپنے فیصلے خود کرنے، goals مقرر کرنے، نئے کام شروع کرنے، ذمہ داری لینے اور direction خود طے کرنے کی صلاحیت سے جوڑا جاتا ہے۔",
+  challenge:"اگر یہ energy بہت زیادہ نمایاں ہو تو روایتی تشریحات میں impatience، حد سے زیادہ self-reliance، ضد، دوسروں کی direction قبول کرنے میں مشکل یا control کی خواہش بیان کی جاتی ہے۔",
+  develop:"عملی طور پر goals لکھنا، ذمہ داری لینا، leadership کے ساتھ دوسروں کی رائے سننا اور delegation کی مشق مفید ہو سکتی ہے۔"
+ }
+},
+
+2:{
+ en:{
+  name:"2 — Cooperation, Diplomacy & Sensitivity",
+  core:"Traditionally associated with cooperation, partnership, diplomacy, receptivity, patience and sensitivity.",
+  strength:"A balanced 2 is traditionally interpreted as an ability to cooperate, listen carefully, notice emotional nuances, mediate and maintain supportive relationships.",
+  challenge:"An over-emphasis may symbolically be associated with over-sensitivity, hesitation, dependence on approval, conflict avoidance or difficulty making independent decisions.",
+  develop:"Healthy boundaries, direct communication, independent decision-making and learning to tolerate disagreement can strengthen balance."
+ },
+ ur:{
+  name:"2 — تعاون، سفارت کاری اور حساسیت",
+  core:"روایتی طور پر 2 کو cooperation، partnership، diplomacy، patience اور sensitivity سے منسوب کیا جاتا ہے۔",
+  strength:"متوازن 2 کو دوسروں کے ساتھ cooperate کرنے، غور سے سننے، emotional nuances محسوس کرنے، mediation کرنے اور supportive relationships قائم رکھنے سے جوڑا جاتا ہے۔",
+  challenge:"زیادہ emphasis کی روایتی تشریح میں over-sensitivity، hesitation، approval کی ضرورت، conflict سے بچنے یا independent decision لینے میں مشکل شامل ہو سکتی ہے۔",
+  develop:"healthy boundaries، واضح communication، اپنے فیصلے خود کرنے اور disagreement کو tolerate کرنے کی مشق balance پیدا کر سکتی ہے۔"
+ }
+},
+
+3:{
+ en:{
+  name:"3 — Expression, Communication & Creativity",
+  core:"Traditionally associated with communication, expression, creativity, optimism, learning through interaction and social expression.",
+  strength:"A balanced 3 may symbolically describe someone who can communicate ideas, write, speak, tell stories, create, entertain and express emotions openly.",
+  challenge:"When strongly emphasized, traditional interpretations may mention scattered attention, excessive talking, seeking recognition, emotional dramatization or starting more than one can finish.",
+  develop:"Writing, structured communication, creative projects and finishing what was started can help direct this energy."
+ },
+ ur:{
+  name:"3 — اظہار، communication اور تخلیق",
+  core:"روایتی طور پر 3 کو communication، expression، creativity، optimism اور social expression سے منسوب کیا جاتا ہے۔",
+  strength:"متوازن 3 ایسے شخص کی علامتی نشاندہی کر سکتا ہے جو ideas communicate، writing، speaking، storytelling، creativity اور emotions کے اظہار میں اچھا ہو۔",
+  challenge:"زیادہ emphasis کی روایتی تشریح میں scattered attention، بہت زیادہ بات کرنا، recognition کی خواہش، emotional dramatization یا بہت سے کام شروع کرکے کم مکمل کرنا شامل ہو سکتا ہے۔",
+  develop:"writing، structured communication، creative projects اور شروع کیے ہوئے کام مکمل کرنے کی عادت اس energy کو direction دے سکتی ہے۔"
+ }
+},
+
+4:{
+ en:{
+  name:"4 — Structure, Discipline & Practicality",
+  core:"Traditionally associated with order, structure, discipline, method, practical thinking and persistence.",
+  strength:"A balanced 4 is traditionally linked with planning, organization, routines, systematic work, patience and building something step by step.",
+  challenge:"Strong emphasis can symbolically be associated with rigidity, excessive attachment to routine, resistance to change or becoming overly practical.",
+  develop:"Maintain structure while deliberately allowing flexibility, experimentation and new approaches."
+ },
+ ur:{
+  name:"4 — نظم، structure اور practicality",
+  core:"روایتی طور پر 4 کو order، structure، discipline، method، practical thinking اور persistence سے منسوب کیا جاتا ہے۔",
+  strength:"متوازن 4 کو planning، organization، routines، systematic work، patience اور step-by-step building سے جوڑا جاتا ہے۔",
+  challenge:"زیادہ emphasis کی روایتی تشریح میں rigidity، routine سے حد سے زیادہ attachment، تبدیلی کی مزاحمت یا بہت زیادہ practical ہو جانا شامل ہو سکتا ہے۔",
+  develop:"structure برقرار رکھتے ہوئے flexibility، experimentation اور نئے طریقوں کے لیے جگہ رکھنا مفید ہے۔"
+ }
+},
+
+5:{
+ en:{
+  name:"5 — Freedom, Adaptability & Balance",
+  core:"Traditionally associated with freedom, adaptability, movement, curiosity, change and the ability to balance different influences.",
+  strength:"A balanced 5 is traditionally linked with flexibility, learning from experience, adapting to changing circumstances, curiosity and communicating across different situations.",
+  challenge:"Strong emphasis can symbolically be associated with restlessness, impulsiveness, inconsistency, difficulty with routine or chasing novelty.",
+  develop:"Use freedom with structure: create flexible routines, pause before major decisions and finish important commitments."
+ },
+ ur:{
+  name:"5 — آزادی، adaptability اور balance",
+  core:"روایتی طور پر 5 کو freedom، adaptability، movement، curiosity، change اور مختلف influences کے درمیان balance سے منسوب کیا جاتا ہے۔",
+  strength:"متوازن 5 کو flexibility، experience سے سیکھنے، حالات کے مطابق adapt ہونے، curiosity اور مختلف situations میں communication سے جوڑا جاتا ہے۔",
+  challenge:"زیادہ emphasis میں روایتی طور پر restlessness، impulsiveness، inconsistency، routine میں مشکل یا novelty کے پیچھے بھاگنے کا ذکر ملتا ہے۔",
+  develop:"آزادی کو structure کے ساتھ استعمال کریں: flexible routines، بڑے فیصلوں سے پہلے pause اور commitments مکمل کرنے کی عادت رکھیں۔"
+ }
+},
+
+6:{
+ en:{
+  name:"6 — Responsibility, Harmony & Care",
+  core:"Traditionally associated with responsibility, family, care, harmony, beauty, service and nurturing.",
+  strength:"A balanced 6 is traditionally linked with creating harmony, caring for others, maintaining relationships, aesthetic appreciation and taking responsibility.",
+  challenge:"Strong emphasis may symbolically be associated with over-responsibility, perfectionism, rescuing others, excessive concern about relationships or difficulty saying no.",
+  develop:"Care for others without abandoning personal boundaries. Practice saying no and sharing responsibility."
+ },
+ ur:{
+  name:"6 — ذمہ داری، harmony اور care",
+  core:"روایتی طور پر 6 کو responsibility، family، care، harmony، beauty، service اور nurturing سے منسوب کیا جاتا ہے۔",
+  strength:"متوازن 6 کو harmony پیدا کرنے، دوسروں کا خیال رکھنے، relationships maintain کرنے، beauty appreciate کرنے اور responsibility لینے سے جوڑا جاتا ہے۔",
+  challenge:"زیادہ emphasis میں over-responsibility، perfectionism، دوسروں کو rescue کرنے، relationships کی excessive فکر یا no کہنے میں مشکل شامل ہو سکتی ہے۔",
+  develop:"دوسروں کا خیال رکھتے ہوئے اپنی boundaries برقرار رکھیں، no کہنا اور responsibility share کرنا سیکھیں۔"
+ }
+},
+
+7:{
+ en:{
+  name:"7 — Reflection, Analysis & Inner Learning",
+  core:"Traditionally associated with introspection, observation, analysis, study, spiritual inquiry and learning from experience.",
+  strength:"A balanced 7 is traditionally linked with research, observation, independent thinking, depth, quiet reflection and a desire to understand how things work.",
+  challenge:"Strong emphasis can symbolically be associated with withdrawal, over-analysis, skepticism, emotional distance or spending too much time inside one's thoughts.",
+  develop:"Balance solitude with healthy connection and convert analysis into practical action."
+ },
+ ur:{
+  name:"7 — غور و فکر، analysis اور inner learning",
+  core:"روایتی طور پر 7 کو introspection، observation، analysis، study، spiritual inquiry اور experience سے learning سے منسوب کیا جاتا ہے۔",
+  strength:"متوازن 7 کو research، observation، independent thinking، depth، quiet reflection اور چیزوں کو گہرائی سے سمجھنے کی خواہش سے جوڑا جاتا ہے۔",
+  challenge:"زیادہ emphasis میں withdrawal، over-analysis، skepticism، emotional distance یا بہت زیادہ thoughts میں رہنے کی علامتی تشریح کی جاتی ہے۔",
+  develop:"solitude کو healthy connection کے ساتھ balance کریں اور analysis کو practical action میں تبدیل کریں۔"
+ }
+},
+
+8:{
+ en:{
+  name:"8 — Management, Authority & Achievement",
+  core:"Traditionally associated with organization, authority, management, ambition, material achievement and long-term responsibility.",
+  strength:"A balanced 8 is traditionally linked with strategic thinking, management, handling responsibility, organizing resources and pursuing measurable goals.",
+  challenge:"Strong emphasis may symbolically be associated with excessive control, status focus, workaholism, material pressure or becoming overly results-driven.",
+  develop:"Combine ambition with ethics, delegation, rest and long-term sustainable planning."
+ },
+ ur:{
+  name:"8 — management، authority اور achievement",
+  core:"روایتی طور پر 8 کو organization، authority، management، ambition، material achievement اور long-term responsibility سے منسوب کیا جاتا ہے۔",
+  strength:"متوازن 8 کو strategic thinking، management، responsibility handle کرنے، resources organize کرنے اور measurable goals pursue کرنے سے جوڑا جاتا ہے۔",
+  challenge:"زیادہ emphasis میں excessive control، status پر focus، workaholism، material pressure یا صرف results پر بہت زیادہ توجہ کی علامتی تشریح ہو سکتی ہے۔",
+  develop:"ambition کو ethics، delegation، rest اور sustainable long-term planning کے ساتھ balance کریں۔"
+ }
+},
+
+9:{
+ en:{
+  name:"9 — Wisdom, Compassion & Broad Vision",
+  core:"Traditionally associated with wisdom, compassion, generosity, broad vision, idealism, completion and concern for larger human themes.",
+  strength:"A balanced 9 is traditionally linked with seeing the bigger picture, understanding different perspectives, generosity, creativity, empathy and wanting one's efforts to have meaning beyond immediate personal gain.",
+  challenge:"Strong emphasis may symbolically be associated with idealism, emotional overload, taking on other people's problems, disappointment when reality falls short of ideals or difficulty letting go.",
+  develop:"Combine compassion with boundaries, practical planning and realistic expectations. Finish cycles instead of carrying everything indefinitely."
+ },
+ ur:{
+  name:"9 — دانائی، ہمدردی اور وسیع نظر",
+  core:"روایتی طور پر 9 کو wisdom، compassion، generosity، broad vision، idealism، completion اور بڑے انسانی themes سے concern کے ساتھ منسوب کیا جاتا ہے۔",
+  strength:"متوازن 9 کو بڑے perspective سے سوچنے، مختلف viewpoints سمجھنے، generosity، creativity، empathy اور اپنے کام میں meaning تلاش کرنے سے جوڑا جاتا ہے۔",
+  challenge:"زیادہ emphasis میں idealism، emotional overload، دوسروں کے مسائل اپنے اوپر لینے، ideals اور reality میں فرق سے disappointment یا letting go میں مشکل کی علامتی تشریح ہو سکتی ہے۔",
+  develop:"compassion کو boundaries، practical planning اور realistic expectations کے ساتھ balance کریں اور پرانے cycles کو مکمل کرنے کی عادت رکھیں۔"
+ }
+}
+
+};
+
+
+/* =========================================================
+   FREQUENCY-SPECIFIC INTERPRETATION
+========================================================= */
+
+function freqText(n,c){
+
+ const en=[
+  "",
+  "The number is present once, so its traditional qualities are treated as a normal individual theme in the grid.",
+  "The number appears twice. In traditional Lo Shu interpretation, its qualities are considered more strongly expressed and may become easier to notice in behaviour, preferences or habits.",
+  "The number appears three times. Traditional Lo Shu interpretation treats this as a highly emphasized expression of the number's qualities. The strengths can become very noticeable, while the same qualities may require conscious balance.",
+  "The number appears four or more times. Traditional interpretations regard this as an exceptionally strong emphasis. The person may repeatedly express this number's themes, and balancing complementary qualities becomes especially important."
+ ];
+
+ const ur=[
+  "",
+  "یہ نمبر ایک مرتبہ موجود ہے، اس لیے روایتی تشریح میں اس کی qualities کو grid کا ایک normal individual theme سمجھا جاتا ہے۔",
+  "یہ نمبر دو مرتبہ موجود ہے۔ روایتی Lo Shu interpretation میں اس نمبر کی qualities زیادہ strongly expressed سمجھی جاتی ہیں اور behaviour، preferences یا habits میں زیادہ واضح ہو سکتی ہیں۔",
+  "یہ نمبر تین مرتبہ موجود ہے۔ روایتی Lo Shu interpretation میں اسے اس نمبر کی qualities کا highly emphasized expression سمجھا جاتا ہے۔ اس کی strengths بہت نمایاں ہو سکتی ہیں، جبکہ انہی qualities میں balance کی ضرورت بھی بڑھ سکتی ہے۔",
+  "یہ نمبر چار یا اس سے زیادہ مرتبہ موجود ہے۔ روایتی تشریحات میں اسے اس number کی themes کا exceptionally strong emphasis سمجھا جاتا ہے، اس لیے complementary qualities کو balance کرنا زیادہ اہم ہو جاتا ہے۔"
+ ];
+
+ return LANG==="en"?en[Math.min(c,4)]:ur[Math.min(c,4)];
+}
+
+
+/* =========================================================
+   MISSING NUMBER DATA
+========================================================= */
+
+function missingText(n){
+
+ const d=N[n][LANG];
+
+ return LANG==="en"
+ ?`<div class="item">
+ <h3>${d.name} — Missing</h3>
+ <p><span class="label">Traditional theme</span><br>${d.core}</p>
+ <p><span class="label">How the absence is traditionally interpreted</span><br>
+ In traditional Lo Shu practice, a missing ${n} is interpreted as an area whose qualities may need more conscious development. It does not mean the person completely lacks these qualities; other numbers, life experience and choices can express them.</p>
+ <p><span class="label">Development</span><br>${d.develop}</p>
+ </div>`
+ :`<div class="item">
+ <h3>${d.name} — Missing</h3>
+ <p><span class="label">روایتی theme</span><br>${d.core}</p>
+ <p><span class="label">روایتی interpretation</span><br>
+ روایتی Lo Shu practice میں missing ${n} کو اس area کے طور پر interpret کیا جاتا ہے جس کی qualities کو زیادہ conscious development کی ضرورت ہو سکتی ہے۔ اس کا مطلب یہ نہیں کہ انسان میں یہ qualities بالکل موجود نہیں؛ دوسرے نمبرز، life experience اور choices بھی انہیں ظاہر کر سکتے ہیں۔</p>
+ <p><span class="label">Development</span><br>${d.develop}</p>
+ </div>`;
+}
+
+
+/* =========================================================
+   DATE CALCULATIONS
+========================================================= */
+
+function reduce(n){
+
+ n=Math.abs(Number(n));
+
+ while(n>9){
+
+  n=String(n).split("")
+   .reduce((a,b)=>a+Number(b),0);
+
+ }
+
+ return n;
+}
+
+function driver(day){
+ return reduce(day);
+}
+
+function conductor(date){
+
+ return reduce(
+  date.replaceAll("-","")
+   .split("")
+   .reduce((a,b)=>a+Number(b),0)
+ );
+
+}
+
+function counts(date){
+
+ const c={1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+
+ date.replaceAll("-","").split("").forEach(x=>{
+  const n=Number(x);
+  if(n>=1&&n<=9)c[n]++;
+ });
+
+ return c;
+}
+
+
+/* =========================================================
+   LO SHU GRID
+========================================================= */
+
+function renderGrid(c){
+
+ const box=document.getElementById("loshuGrid");
+ box.innerHTML="";
+
+ [4,9,2,3,5,7,8,1,6].forEach(n=>{
+
+  const el=document.createElement("div");
+
+  el.className="cell"+(c[n]===0?" missing":"");
+
+  el.innerHTML=`
+   <div class="num">${n}</div>
+   <div class="count">
+    ${
+     c[n]===0
+     ?(LANG==="en"?"Missing":"مسنگ")
+     :(LANG==="en"?"Present ×":"موجود ×")+c[n]
+    }
+   </div>
+  `;
+
+  box.appendChild(el);
+ });
+}
+
+
+/* =========================================================
+   DETAILED NUMBER RENDER
+========================================================= */
+
+function renderNumbers(c){
+
+ const box=document.getElementById("numberInterpretations");
+ box.innerHTML="";
+
+ for(let n=1;n<=9;n++){
+
+  if(c[n]===0)continue;
+
+  const d=N[n][LANG];
+
+  const el=document.createElement("div");
+  el.className="item";
+
+  el.innerHTML=`
+   <h3>${d.name} · ×${c[n]}</h3>
+
+   <p>
+    <span class="label">
+     ${LANG==="en"?"Core qualities":"بنیادی خصوصیات"}
+    </span><br>
+    ${d.core}
+   </p>
+
+   <p>
+    <span class="label">
+     ${LANG==="en"?"Your potential strengths":"ممکنہ خوبیاں"}
+    </span><br>
+    ${d.strength}
+   </p>
+
+   <p>
+    <span class="label">
+     ${LANG==="en"?"Frequency ×"+c[n]:"Frequency ×"+c[n]}
+    </span><br>
+    ${freqText(n,c[n])}
+   </p>
+
+   <p>
+    <span class="label">
+     ${LANG==="en"?"Possible imbalance":"ممکنہ imbalance"}
+    </span><br>
+    ${d.challenge}
+   </p>
+
+   <p>
+    <span class="label">
+     ${LANG==="en"?"Practical development":"عملی development"}
+    </span><br>
+    ${d.develop}
+   </p>
+  `;
+
+  box.appendChild(el);
+ }
+}
+
+
+/* =========================================================
+   MISSING
+========================================================= */
+
+function renderMissing(c){
+
+ const missing=[];
+ const repeated=[];
+
+ for(let n=1;n<=9;n++){
+
+  if(c[n]===0)missing.push(n);
+  if(c[n]>1)repeated.push(n);
+
+ }
+
+ document.getElementById("missing").innerHTML=
+ missing.length
+ ?missing.map(n=>`<span class="pill">${n}</span>`).join("")
+ :`<span class="pill gold">${
+   LANG==="en"?"None":"کوئی نہیں"
+  }</span>`;
+
+ document.getElementById("repeated").innerHTML=
+ repeated.length
+ ?repeated.map(n=>`<span class="pill">${n} ×${c[n]}</span>`).join("")
+ :`<span class="pill">${
+   LANG==="en"?"None":"کوئی نہیں"
+  }</span>`;
+
+ document.getElementById("missingDetails").innerHTML=
+ missing.length
+ ?missing.map(n=>missingText(n)).join("")
+ :`<div class="notice">${
+   LANG==="en"
+   ?"No number from 1–9 is missing in the basic birth-date grid. The focus is therefore on balancing the numbers that are already emphasized."
+   :"بنیادی birth-date grid میں 1–9 میں سے کوئی نمبر missing نہیں۔ اس لیے focus موجود numbers کے درمیان balance پر ہوگا۔"
+  }</div>`;
+}
+
+
+/* =========================================================
+   PATTERNS
+========================================================= */
+
+const lines=[
+ ["4-9-2","4, 9, 2"],
+ ["3-5-7","3, 5, 7"],
+ ["8-1-6","8, 1, 6"],
+ ["4-3-8","4, 3, 8"],
+ ["9-5-1","9, 5, 1"],
+ ["2-7-6","2, 7, 6"],
+ ["4-5-6","4, 5, 6"],
+ ["2-5-8","2, 5, 8"]
+];
+
+function renderPatterns(c){
+
+ const box=document.getElementById("patterns");
+ box.innerHTML="";
+
+ lines.forEach(x=>{
+
+  const ns=x[0].split("-").map(Number);
+  const present=ns.filter(n=>c[n]>0).length;
+
+  const complete=present===3;
+
+  const title=
+   LANG==="en"
+   ?`Pattern ${x[0]}`
+   :`Pattern ${x[0]}`;
+
+  const meaning=
+   complete
+   ?(
+    LANG==="en"
+    ?"All three numbers are represented. In traditional Lo Shu practice this is read as a stronger expression of the plane/pattern represented by these numbers."
+    :"تینوں numbers موجود ہیں۔ روایتی Lo Shu practice میں اسے اس plane/pattern کی qualities کے زیادہ مضبوط expression کے طور پر interpret کیا جاتا ہے۔"
+   )
+   :(
+    LANG==="en"
+    ?`${present}/3 numbers are represented. The pattern is therefore not treated as a complete traditional arrow/plane.`
+    :`${present}/3 numbers موجود ہیں۔ اس لیے اسے مکمل traditional arrow/plane نہیں سمجھا جاتا۔`
+   );
+
+  const el=document.createElement("div");
+  el.className="item";
+
+  el.innerHTML=`
+   <h3>${title}</h3>
+   <p><strong>${ns.join(" → ")}</strong></p>
+   <p>${meaning}</p>
+  `;
+
+  box.appendChild(el);
+ });
+}
+
+
+/* =========================================================
+   PALM FINDINGS
+========================================================= */
+
+function renderPalm(palm){
+
+ const notice=document.getElementById("palmNotice");
+ const box=document.getElementById("palmLines");
+
+ box.innerHTML="";
+
+ notice.innerText=
+ LANG==="en"
+ ?(palm?.message_en ||
+   "The image was examined for visible palm features. Unclear features are not treated as confirmed.")
+ :(palm?.message_ur ||
+   "تصویر میں نمایاں پام features کا جائزہ لیا گیا ہے۔ غیر واضح features کو confirmed نہیں سمجھا گیا۔");
+
+ const findings=palm?.findings||[];
+
+ if(!findings.length){
+
+  box.innerHTML=`
+   <div class="item">
+   <h3>${
+    LANG==="en"
+    ?"No sufficiently clear palm feature was confirmed"
+    :"کوئی کافی واضح پام feature confirm نہیں ہوا"
+   }</h3>
+   <p>${
+    LANG==="en"
+    ?"Try a sharper photograph showing the complete palm with even lighting."
+    :"مکمل ہاتھ کی زیادہ واضح تصویر اچھی اور برابر روشنی میں اپ لوڈ کریں۔"
+   }</p>
+   </div>`;
+
+  return;
+ }
+
+ findings.forEach(f=>{
+
+  const name=
+   LANG==="en"
+   ?(f.name_en||f.name||"Palm feature")
+   :(f.name_ur||"ہاتھ کی علامت");
+
+  const observation=
+   LANG==="en"
+   ?(f.observation_en||"")
+   :(f.observation_ur||"");
+
+  const interpretation=
+   LANG==="en"
+   ?(f.interpretation_en||"")
+   :(f.interpretation_ur||"");
+
+  const confidence=
+   Math.round((Number(f.confidence)||0)*100);
+
+  const el=document.createElement("div");
+
+  el.className="line";
+
+  el.innerHTML=`
+   <h3>${name}</h3>
+   <p class="small">
+    ${LANG==="en"?"Visual confidence":"ویژول confidence"}:
+    ${confidence}%
+   </p>
+   <p>
+    <strong>${LANG==="en"?"Observed:":"مشاہدہ:"}</strong>
+    ${observation}
+   </p>
+   <p>
+    <strong>${LANG==="en"
+      ?"Traditional interpretation:"
+      :"روایتی تشریح:"
+    }</strong>
+    ${interpretation}
+   </p>
+  `;
+
+  box.appendChild(el);
+ });
+}
+
+
+/* =========================================================
+   PERSONALIZED SYNTHESIS
+========================================================= */
+
+function renderCombined(data){
+
+ const c=data.counts;
+
+ const present=
+  Object.keys(c)
+  .filter(n=>c[n]>0)
+  .sort((a,b)=>c[b]-c[a]);
+
+ const missing=
+  Object.keys(c)
+  .filter(n=>c[n]===0);
+
+ const dominant=present[0];
+
+ const d=N[dominant][LANG];
+
+ document.getElementById("combined").innerHTML=`
+
+ <div class="item">
+
+  <h3>
+   ${
+    LANG==="en"
+    ?"Dominant traditional theme"
+    :"نمایاں روایتی theme"
+   }
+  </h3>
+
+  <p>
+   <strong>${d.name}</strong>
+  </p>
+
+  <p>${d.core}</p>
+
+  <p>
+   ${
+    LANG==="en"
+    ?`Because ${dominant} occurs ${c[dominant]} time(s), its symbolic theme receives greater emphasis in this grid according to traditional Lo Shu interpretation.`
+    :`چونکہ ${dominant} اس grid میں ${c[dominant]} مرتبہ موجود ہے، اس لیے روایتی Lo Shu interpretation کے مطابق اس کی symbolic theme کو زیادہ emphasis حاصل ہوتا ہے۔`
+   }
+  </p>
+
+ </div>
+
+
+ <div class="item">
+
+  <h3>
+   ${
+    LANG==="en"
+    ?"Balance areas"
+    :"Balance کے areas"
+   }
+  </h3>
+
+  <p>
+   ${
+    missing.length
+    ?(
+      LANG==="en"
+      ?`The grid contains missing numbers: ${missing.join(", ")}. These are traditionally treated as qualities for conscious development rather than proof of a deficiency.`
+      :`Grid میں missing numbers ہیں: ${missing.join(", ")}۔ روایتی طور پر انہیں ایسی qualities سمجھا جاتا ہے جنہیں consciously develop کیا جا سکتا ہے، نہ کہ کسی کمی کا قطعی ثبوت۔`
+     )
+    :(
+      LANG==="en"
+      ?"No basic numbers are missing, so the reading focuses more on how the present numbers interact and balance each other."
+      :"کوئی بنیادی نمبر missing نہیں، اس لیے reading میں موجود numbers کے باہمی interaction اور balance پر زیادہ توجہ ہوگی۔"
+     )
+   }
+  </p>
+
+ </div>
+
+
+ <div class="item">
+
+  <h3>
+   ${
+    LANG==="en"
+    ?"Driver + Life Path"
+    :"Driver + Life Path"
+   }
+  </h3>
+
+  <p>
+   ${
+    LANG==="en"
+    ?`Driver ${data.birth} represents the day-based numerological theme, while Life Path ${data.life} represents the full-date reduction used by this calculator. These are interpreted symbolically and should be read alongside the complete Lo Shu grid.`
+    :`Driver ${data.birth} دن کی تاریخ سے حاصل ہونے والی numerological theme کو ظاہر کرتا ہے، جبکہ Life Path ${data.life} مکمل تاریخِ پیدائش کے reduction سے حاصل کیا گیا ہے۔ انہیں symbolic framework کے طور پر مکمل Lo Shu grid کے ساتھ پڑھا جاتا ہے۔`
+   }
+  </p>
+
+ </div>
+ `;
+
+
+ document.getElementById("love").innerHTML=`
+ <div class="item">
+ <p>
+ ${
+  LANG==="en"
+  ?`Your relationship section is derived from the actual numbers present and missing in the grid, with particular attention to traditionally relationship-associated themes such as 2, 6 and emotional/expression patterns. This is a reflective interpretation, not a prediction of a specific relationship event.`
+  :`آپ کا relationship section grid میں موجود اور missing numbers سے derive کیا گیا ہے، خاص طور پر 2، 6 اور emotional/expression themes کو دیکھتے ہوئے۔ یہ reflective interpretation ہے، کسی specific relationship event کی prediction نہیں۔`
+ }
+ </p>
+ </div>`;
+
+
+ document.getElementById("career").innerHTML=`
+ <div class="item">
+ <p>
+ ${
+  LANG==="en"
+  ?`Career interpretation considers traditionally associated qualities such as initiative (1), structure (4), adaptability (5), responsibility (6), analysis (7), management (8) and broad vision (9), but only the numbers actually present in your grid are emphasized.`
+  :`Career interpretation میں initiative (1)، structure (4)، adaptability (5)، responsibility (6)، analysis (7)، management (8) اور broad vision (9) جیسی traditional qualities دیکھی جاتی ہیں، لیکن emphasis صرف آپ کے actual grid میں موجود numbers کے مطابق ہوگا۔`
+ }
+ </p>
+ </div>`;
+
+
+ document.getElementById("money").innerHTML=`
+ <div class="item">
+ <p>
+ ${
+  LANG==="en"
+  ?`Money and achievement themes are interpreted symbolically from your actual grid. Number 8, where present, is traditionally associated with management and material achievement; numbers such as 4 and 1 can add structure and initiative. This does not guarantee financial outcomes.`
+  :`Money اور achievement themes آپ کے actual grid سے symbolic طور پر interpret کیے جاتے ہیں۔ موجود ہونے کی صورت میں 8 کو روایتی طور پر management اور material achievement سے، جبکہ 4 اور 1 کو structure اور initiative سے جوڑا جاتا ہے۔ یہ financial outcome کی guarantee نہیں ہے۔`
+ }
+ </p>
+ </div>`;
+
+
+ document.getElementById("personal").innerHTML=`
+ <div class="item">
+ <p>
+ ${
+  LANG==="en"
+  ?`The most useful practical approach is to strengthen the qualities associated with missing numbers while consciously balancing any very strongly repeated numbers.`
+  :`سب سے مفید practical approach یہ ہے کہ missing numbers سے منسوب qualities کو consciously develop کیا جائے اور بہت زیادہ repeated numbers کی qualities میں balance پیدا کیا جائے۔`
+ }
+ </p>
+ </div>`;
+
+
+ const watch=
+  {
+   1:LANG==="en"?"Minimal structured watch":"minimal structured watch",
+   2:LANG==="en"?"Elegant silver-tone watch":"نفیس silver-tone watch",
+   3:LANG==="en"?"Creative expressive dial":"creative expressive dial",
+   4:LANG==="en"?"Classic structured watch":"classic structured watch",
+   5:LANG==="en"?"Modern versatile watch":"modern versatile watch",
+   6:LANG==="en"?"Elegant gold or rose-tone watch":"elegant gold یا rose-tone watch",
+   7:LANG==="en"?"Minimal understated watch":"minimal understated watch",
+   8:LANG==="en"?"Bold professional watch":"bold professional watch",
+   9:LANG==="en"?"Classic artistic watch":"classic artistic watch"
+  }[data.life];
+
+ document.getElementById("watch").innerHTML=
+ `<strong>${watch}</strong><br><br>
+ ${
+  LANG==="en"
+  ?"This is a numerology-inspired style suggestion, not a scientifically established energetic treatment."
+  :"یہ numerology-inspired style suggestion ہے، سائنسی طور پر ثابت شدہ energetic treatment نہیں۔"
+ }`;
+}
+
+
+/* =========================================================
+   RENDER EVERYTHING
+========================================================= */
+
+function renderAll(data){
+
+ CURRENT=data;
+
+ renderGrid(data.counts);
+ renderNumbers(data.counts);
+ renderMissing(data.counts);
+ renderPatterns(data.counts);
+ renderPalm(data.palm);
+ renderCombined(data);
+
+ document.getElementById("welcome").innerText=
+ LANG==="en"
+ ?`✨ ${data.name}, your profile is ready`
+ :`✨ ${data.name}، آپ کی پروفائل تیار ہے`;
+
+ document.getElementById("summary").innerText=
+ LANG==="en"
+ ?"Your reading combines deterministic birth-date calculations with traditional symbolic interpretation and image-based palm observations."
+ :"آپ کی reading میں birth-date calculations، traditional symbolic interpretation اور image-based palm observations کو combine کیا گیا ہے۔";
+
+ document.getElementById("birthNumber").innerText=data.birth;
+ document.getElementById("lifePath").innerText=data.life;
+
+ document.getElementById("visionStatus").innerText=
+ data.palm?.findings?.length
+ ?(LANG==="en"?"Ready":"تیار")
+ :(LANG==="en"?"Review":"دوبارہ تصویر");
+
+ document.getElementById("result").classList.toggle("rtl",LANG==="ur");
+}
+
+
+/* =========================================================
+   IMAGE PREVIEW + COMPRESSION
+========================================================= */
+
+document.getElementById("palmInput").addEventListener("change",function(){
+
+ const file=this.files[0];
+
+ if(!file)return;
+
+ document.getElementById("preview").src=
+ URL.createObjectURL(file);
+
+ document.getElementById("previewWrap").style.display="block";
+});
+
+
+function compressImage(file){
+
+ return new Promise((resolve,reject)=>{
+
+  const img=new Image();
+  const url=URL.createObjectURL(file);
+
+  img.onload=()=>{
+
+   let w=img.width;
+   let h=img.height;
+   const max=1600;
+
+   if(w>max||h>max){
+
+    const s=Math.min(max/w,max/h);
+
+    w=Math.round(w*s);
+    h=Math.round(h*s);
+   }
+
+   const canvas=document.createElement("canvas");
+
+   canvas.width=w;
+   canvas.height=h;
+
+   canvas.getContext("2d").drawImage(img,0,0,w,h);
+
+   canvas.toBlob(blob=>{
+
+    URL.revokeObjectURL(url);
+
+    if(!blob){
+     reject(new Error("Compression failed"));
+     return;
+    }
+
+    resolve(blob);
+
+   },"image/jpeg",.86);
+  };
+
+  img.onerror=()=>{
+   URL.revokeObjectURL(url);
+   reject(new Error("Invalid image"));
+  };
+
+  img.src=url;
+ });
+}
+
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+async function generateReading(){
+
+ const name=
+  document.getElementById("name").value.trim() ||
+  (LANG==="en"?"Beautiful Soul":"خوبصورت روح");
+
+ const dob=
+  document.getElementById("dob").value;
+
+ const file=
+  document.getElementById("palmInput").files[0];
+
+ if(!dob){
+
+  alert(LANG==="en"
+   ?"Please enter your date of birth."
+   :"براہِ کرم تاریخ پیدائش درج کریں۔");
+
+  return;
+ }
+
+ if(!file){
+
+  alert(LANG==="en"
+   ?"Please upload a palm photograph."
+   :"براہِ کرم ہاتھ کی تصویر اپ لوڈ کریں۔");
+
+  return;
+ }
+
+
+ const btn=document.getElementById("analyzeBtn");
+
+ btn.disabled=true;
+
+ document.getElementById("result").style.display="none";
+ document.getElementById("status").style.display="block";
+
+ document.getElementById("statusTitle").innerText=
+ LANG==="en"
+ ?"Preparing your personalized analysis..."
+ :"آپ کا personalized analysis تیار کیا جا رہا ہے...";
+
+
+ try{
+
+  const day=parseInt(dob.split("-")[2],10);
+
+  const birth=driver(day);
+  const life=conductor(dob);
+  const c=counts(dob);
+
+  let palm={
+   findings:[],
+   message_en:
+    "Palm Vision is not connected yet.",
+   message_ur:
+    "Palm Vision ابھی connect نہیں ہے۔"
+  };
+
+
+  const ready=
+   API_ENDPOINT &&
+   !API_ENDPOINT.includes("YOUR_VERCEL_URL");
+
+
+  if(ready){
+
+   document.getElementById("statusTitle").innerText=
+    LANG==="en"
+    ?"AI Vision is examining your palm..."
+    :"AI Vision آپ کے ہاتھ کا جائزہ لے رہا ہے...";
+
+   const image=await compressImage(file);
+
+   const form=new FormData();
+
+   form.append("image",image,"palm.jpg");
+   form.append("language",LANG);
+
+   const response=
+    await fetch(API_ENDPOINT,{
+     method:"POST",
+     body:form
+    });
+
+   if(!response.ok){
+
+    throw new Error(
+     "Palm API error "+response.status
+    );
+   }
+
+   palm=await response.json();
+
+  }
+
+
+  const data={
+   name,
+   dob,
+   birth,
+   life,
+   counts:c,
+   palm
+  };
+
+
+  renderAll(data);
+
+  document.getElementById("status").style.display="none";
+  document.getElementById("result").style.display="block";
+
+  setTimeout(()=>{
+   document.getElementById("result")
+    .scrollIntoView({
+     behavior:"smooth",
+     block:"start"
+    });
+  },80);
+
+
+ }catch(error){
+
+  console.error(error);
+
+  document.getElementById("status").style.display="none";
+
+  const day=parseInt(dob.split("-")[2],10);
+
+  const data={
+   name,
+   dob,
+   birth:driver(day),
+   life:conductor(dob),
+   counts:counts(dob),
+   palm:{
+    findings:[],
+    message_en:
+     "Palm Vision could not be completed. The Lo Shu reading is still available.",
+    message_ur:
+     "Palm Vision مکمل نہیں ہو سکا۔ Lo Shu reading پھر بھی available ہے۔"
+   }
+  };
+
+  renderAll(data);
+
+  document.getElementById("result").style.display="block";
+
+  alert(
+   LANG==="en"
+   ?"Palm Vision failed, but your complete Lo Shu calculation is ready."
+   :"Palm Vision fail ہوا، لیکن آپ کی مکمل Lo Shu calculation تیار ہے۔"
+  );
+
+ }finally{
+
+  btn.disabled=false;
+ }
+}
+
+</script>
+
+</body>
+</html>
+```
